@@ -1,7 +1,11 @@
-# 忽略以下目录中的所有子目录及文件
-/out/*
-/.idea/*
+# Build output
+target/
+out/
 
-# 忽略以下文件
+# IDE
+.idea/
 *.iml
+.vscode/
+
+# OS
 .DS_Store
