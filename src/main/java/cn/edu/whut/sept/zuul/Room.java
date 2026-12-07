@@ -3,6 +3,11 @@ package cn.edu.whut.sept.zuul;
 import java.util.Set;
 import java.util.HashMap;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * 表示游戏地图中的一个房间。
  *
@@ -20,6 +25,9 @@ public class Room
 
     /** 方向到相邻房间的映射。 */
     private HashMap<String, Room> exits;
+
+    /** 房间内物品，按添加顺序保存，键为物品名称。 */
+    private final Map<String, Item> items = new LinkedHashMap<>();
 
     /**
      * 创建一个没有出口的房间。
@@ -87,6 +95,69 @@ public class Room
     public Room getExit(String direction)
     {
         return exits.get(direction);
+    }
+
+    /**
+     * 向房间中添加物品。
+     *
+     * @param item 待添加的物品
+     * @throws IllegalArgumentException 物品为 {@code null} 或房间中已存在同名物品时
+     */
+    public void addItem(Item item)
+    {
+        if (item == null) {
+            throw new IllegalArgumentException("物品不能为 null");
+        }
+        if (items.containsKey(item.getName())) {
+            throw new IllegalArgumentException("房间中已存在物品: " + item.getName());
+        }
+        items.put(item.getName(), item);
+    }
+
+    /**
+     * 按名称移除房间中的物品。
+     *
+     * @param name 物品名称
+     * @return 被移除的物品；不存在时返回 {@code null}
+     */
+    public Item removeItem(String name)
+    {
+        return items.remove(name);
+    }
+
+    /**
+     * 按名称查找房间中的物品。
+     *
+     * @param name 物品名称
+     * @return 对应物品；不存在时返回 {@code null}
+     */
+    public Item getItem(String name)
+    {
+        return items.get(name);
+    }
+
+    /**
+     * 返回房间中的全部物品。
+     *
+     * @return 按添加顺序排列的只读物品集合
+     */
+    public Collection<Item> getItems()
+    {
+        return Collections.unmodifiableCollection(items.values());
+    }
+
+    /**
+     * 计算房间内所有物品的总重量。
+     *
+     * @return 总重量
+     */
+    public int getTotalItemWeight()
+    {
+        int total = 0;
+        for (Item item : items.values()) {
+            total += item.getWeight();
+        }
+        return total;
     }
 }
 
