@@ -61,6 +61,9 @@ public class Game
 
         office.setExit("west", lab);
 
+        lab.addItem(new Item("cookie", "a magic cookie", 1));
+        office.addItem(new Item("notebook", "a course notebook", 2));
+
         currentRoom = outside;  // 起点设在室外
     }
 
@@ -91,6 +94,38 @@ public class Game
         System.out.println("Type 'help' if you need help.");
         System.out.println();
         System.out.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 显示当前房间、出口、物品列表和物品总重量。
+     */
+    void look()
+    {
+        System.out.println(currentRoom.getLongDescription());
+        System.out.println();
+        System.out.println("Items in this room:");
+
+        if (currentRoom.getItems().isEmpty()) {
+            System.out.println("There are no items here.");
+        }
+        else {
+            for (Item item : currentRoom.getItems()) {
+                System.out.println("- " + item.getName() + ": "
+                        + item.getDescription() + " (" + item.getWeight() + " kg)");
+            }
+        }
+
+        System.out.println("Total weight: " + currentRoom.getTotalItemWeight() + " kg");
+    }
+
+    /**
+     * 返回玩家当前所在的房间。
+     *
+     * @return 当前房间
+     */
+    Room getCurrentRoom()
+    {
+        return currentRoom;
     }
 
     /**
