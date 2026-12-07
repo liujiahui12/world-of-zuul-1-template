@@ -17,8 +17,8 @@ public class Game
     /** 命令解析器。 */
     private Parser parser;
 
-    /** 玩家当前所在的房间。 */
-    private Room currentRoom;
+    /** 玩家状态。 */
+    private Player player;
 
     /** 命令注册表。 */
     private CommandRegistry commands;
@@ -28,15 +28,18 @@ public class Game
      */
     public Game()
     {
-        createRooms();
+        Room startingRoom = createRooms();
+        player = new Player("Player", startingRoom, 10);
         commands = new CommandRegistry();
         parser = new Parser(commands);
     }
 
     /**
-     * 创建游戏中的 5 个房间，建立双向出口，并把起点设为室外。
+     * 创建游戏中的 5 个房间，建立双向出口，并返回起点房间。
+     *
+     * @return 游戏起点房间
      */
-    private void createRooms()
+    private Room createRooms()
     {
         Room outside, theater, pub, lab, office;
 
@@ -64,7 +67,8 @@ public class Game
         lab.addItem(new Item("cookie", "a magic cookie", 1));
         office.addItem(new Item("notebook", "a course notebook", 2));
 
-        currentRoom = outside;  // 起点设在室外
+        return outside;
+
     }
 
     /**
@@ -93,7 +97,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -101,21 +105,23 @@ public class Game
      */
     void look()
     {
-        System.out.println(currentRoom.getLongDescription());
+        Room room = player.getCurrentRoom();
+
+        System.out.println(room.getLongDescription());
         System.out.println();
         System.out.println("Items in this room:");
 
-        if (currentRoom.getItems().isEmpty()) {
+        if (room.getItems().isEmpty()) {
             System.out.println("There are no items here.");
         }
         else {
-            for (Item item : currentRoom.getItems()) {
+            for (Item item : room.getItems()) {
                 System.out.println("- " + item.getName() + ": "
                         + item.getDescription() + " (" + item.getWeight() + " kg)");
             }
         }
 
-        System.out.println("Total weight: " + currentRoom.getTotalItemWeight() + " kg");
+        System.out.println("Total weight: " + room.getTotalItemWeight() + " kg");
     }
 
     /**
@@ -125,7 +131,17 @@ public class Game
      */
     Room getCurrentRoom()
     {
-        return currentRoom;
+        return player.getCurrentRoom();
+    }
+
+    /**
+     * 返回玩家对象。
+     *
+     * @return 玩家
+     */
+    Player getPlayer()
+    {
+        return player;
     }
 
     /**
@@ -179,14 +195,14 @@ public class Game
         String direction = command.getSecondWord();
 
         // 尝试从当前房间离开。
-        Room nextRoom = currentRoom.getExit(direction);
+        Room nextRoom = player.getCurrentRoom().getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
         else {
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
+            player.setCurrentRoom(nextRoom);
+            System.out.println(player.getCurrentRoom().getLongDescription());
         }
     }
 
