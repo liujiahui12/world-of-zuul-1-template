@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * “World of Zuul”游戏的主控制器。
  *
- * <p>Game 负责创建房间和出口、维护当前房间、读取并分派命令，
+ * <p>Game 负责创建房间和出口、维护玩家状态、读取并分派命令，
  * 以及把游戏状态输出到控制台。它是当前版本的对象组装中心和流程控制中心。</p>
  *
  * <p>创建 Game 实例并调用 {@link #play()} 即可启动游戏。</p>
@@ -71,7 +71,6 @@ public class Game
         office.addItem(new Item("notebook", "a course notebook", 2));
         office.addItem(new Item("printer", "a heavy office printer", 12));
         return outside;
-
     }
 
     /**
