@@ -9,6 +9,13 @@ package cn.edu.whut.sept.zuul;
 public class GoCommand implements CommandHandler
 {
     /**
+     * 创建一个 go 命令处理器。
+     */
+    public GoCommand()
+    {
+    }
+    
+    /**
      * 委托 Game 根据方向移动玩家。
      *
      * @param game 当前游戏实例

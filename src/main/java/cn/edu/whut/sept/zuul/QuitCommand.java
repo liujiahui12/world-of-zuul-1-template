@@ -9,6 +9,13 @@ package cn.edu.whut.sept.zuul;
 public class QuitCommand implements CommandHandler
 {
     /**
+     * 创建一个 quit 命令处理器。
+     */
+    public QuitCommand()
+    {
+    }
+
+    /**
      * 委托 Game 判断是否真正退出。
      *
      * @param game 当前游戏实例

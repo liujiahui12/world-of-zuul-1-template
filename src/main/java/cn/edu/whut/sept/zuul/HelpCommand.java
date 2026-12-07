@@ -9,6 +9,13 @@ package cn.edu.whut.sept.zuul;
 public class HelpCommand implements CommandHandler
 {
     /**
+     * 创建一个 help 命令处理器。
+     */
+    public HelpCommand()
+    {
+    }
+
+    /**
      * 输出帮助信息。
      *
      * @param game 当前游戏实例
