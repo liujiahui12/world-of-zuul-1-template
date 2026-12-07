@@ -14,7 +14,7 @@ public class GoCommand implements CommandHandler
     public GoCommand()
     {
     }
-    
+
     /**
      * 委托 Game 根据方向移动玩家。
      *
