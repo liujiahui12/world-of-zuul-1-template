@@ -6,7 +6,7 @@ import java.util.Scanner;
  * 从标准输入读取并解析玩家命令。
  *
  * <p>解析器只读取每行前两个单词：第一个作为命令词，第二个作为可选参数。
- * 命令词是否合法由 {@link CommandWords} 判断；无法识别时返回一个
+ * 命令词是否合法由 {@link CommandRegistry} 判断；无法识别时返回一个
  * {@link Command#isUnknown() 未知命令}。</p>
  *
  * @author Michael Kölling and David J. Barnes
@@ -15,18 +15,20 @@ import java.util.Scanner;
  */
 public class Parser
 {
-    /** 合法命令词表。 */
-    private CommandWords commands;
+    /** 命令注册表。 */
+    private CommandRegistry commands;
 
     /** 标准输入扫描器。 */
     private Scanner reader;
 
     /**
      * 创建解析器，并绑定标准输入。
+     *
+     * @param commands 与 Game 共享的命令注册表
      */
-    public Parser()
+    public Parser(CommandRegistry commands)
     {
-        commands = new CommandWords();
+        this.commands = commands;
         reader = new Scanner(System.in);
     }
 

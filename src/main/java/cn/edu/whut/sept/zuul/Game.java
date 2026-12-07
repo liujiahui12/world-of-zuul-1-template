@@ -20,13 +20,17 @@ public class Game
     /** 玩家当前所在的房间。 */
     private Room currentRoom;
 
+    /** 命令注册表。 */
+    private CommandRegistry commands;
+
     /**
      * 创建游戏，初始化房间、出口和解析器。
      */
     public Game()
     {
         createRooms();
-        parser = new Parser();
+        commands = new CommandRegistry();
+        parser = new Parser(commands);
     }
 
     /**
@@ -90,41 +94,29 @@ public class Game
     }
 
     /**
-     * 执行一条已经解析的命令。
+     * 通过命令注册表查找处理器并执行命令。
      *
-     * <p>当前版本根据命令词选择 help、go 或 quit 分支；
-     * 未知命令会输出提示并继续游戏。</p>
+     * <p>未知命令会输出提示并继续游戏；命令本身决定是否结束游戏。</p>
      *
      * @param command 待处理的命令，由 {@link Parser} 生成
      * @return 如果命令要求退出游戏则返回 {@code true}，否则返回 {@code false}
      */
     private boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
+        CommandHandler handler = commands.getHandler(command.getCommandWord());
 
-        if(command.isUnknown()) {
+        if (handler == null) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-
-        return wantToQuit;
+        return handler.execute(this, command);
     }
 
     /**
      * 输出帮助信息和当前支持的命令列表。
      */
-    private void printHelp()
+    void printHelp()
     {
         System.out.println("You are lost. You are alone. You wander");
         System.out.println("around at the university.");
@@ -141,7 +133,7 @@ public class Game
      *
      * @param command 包含目标方向的命令
      */
-    private void goRoom(Command command)
+    void goRoom(Command command)
     {
         if(!command.hasSecondWord()) {
             // 没有第二个单词，无法确定要去的方向。
@@ -172,7 +164,7 @@ public class Game
      * @param command 待处理的退出命令
      * @return 确认退出时返回 {@code true}，否则返回 {@code false}
      */
-    private boolean quit(Command command)
+    boolean quit(Command command)
     {
         if(command.hasSecondWord()) {
             System.out.println("Quit what?");
