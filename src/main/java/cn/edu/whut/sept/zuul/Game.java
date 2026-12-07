@@ -1,5 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * “World of Zuul”游戏的主控制器。
  *
@@ -66,7 +69,7 @@ public class Game
 
         lab.addItem(new Item("cookie", "a magic cookie", 1));
         office.addItem(new Item("notebook", "a course notebook", 2));
-
+        office.addItem(new Item("printer", "a heavy office printer", 12));
         return outside;
 
     }
@@ -142,6 +145,145 @@ public class Game
     Player getPlayer()
     {
         return player;
+    }
+
+    /**
+     * 从当前房间拾取物品放入玩家背包。
+     *
+     * @param itemName 物品名称
+     */
+    void takeItem(String itemName)
+    {
+        if (itemName == null) {
+            System.out.println("Take what?");
+            return;
+        }
+
+        Room room = player.getCurrentRoom();
+        Item item = room.getItem(itemName);
+
+        if (item == null) {
+            System.out.println("There is no " + itemName + " here.");
+            return;
+        }
+        if (player.getItem(itemName) != null) {
+            System.out.println("You already carry the " + itemName + ".");
+            return;
+        }
+        if (!player.canCarry(item)) {
+            System.out.println("You cannot carry the " + itemName + ". It weighs "
+                    + item.getWeight() + " kg, and your capacity is "
+                    + player.getMaxWeight() + " kg.");
+            return;
+        }
+
+        room.removeItem(itemName);
+        player.addItem(item);
+        System.out.println("You take the " + itemName + ".");
+    }
+
+    /**
+     * 丢弃指定物品；第二个单词为 {@code all} 时丢弃全部物品。
+     *
+     * @param itemName 物品名称或 {@code all}
+     */
+    void dropItem(String itemName)
+    {
+        if (itemName == null) {
+            System.out.println("Drop what?");
+            return;
+        }
+        if ("all".equals(itemName)) {
+            dropAllItems();
+            return;
+        }
+
+        Item item = player.getItem(itemName);
+        if (item == null) {
+            System.out.println("You are not carrying the " + itemName + ".");
+            return;
+        }
+
+        player.removeItem(itemName);
+        player.getCurrentRoom().addItem(item);
+        System.out.println("You drop the " + itemName + ".");
+    }
+
+    /**
+     * 丢弃背包中的全部物品。
+     */
+    private void dropAllItems()
+    {
+        List<Item> items = new ArrayList<>(player.getInventory());
+
+        if (items.isEmpty()) {
+            System.out.println("You are not carrying anything.");
+            return;
+        }
+
+        for (Item item : items) {
+            player.removeItem(item.getName());
+            player.getCurrentRoom().addItem(item);
+        }
+        System.out.println("You drop all your items.");
+    }
+
+    /**
+     * 输出当前房间物品和玩家背包信息。
+     */
+    void showItems()
+    {
+        Room room = player.getCurrentRoom();
+
+        System.out.println("Items in this room:");
+        if (room.getItems().isEmpty()) {
+            System.out.println("There are no items here.");
+        }
+        else {
+            for (Item item : room.getItems()) {
+                System.out.println("- " + item.getName() + ": "
+                        + item.getDescription() + " (" + item.getWeight() + " kg)");
+            }
+        }
+        System.out.println("Total room weight: " + room.getTotalItemWeight() + " kg");
+
+        System.out.println();
+        System.out.println("Your items:");
+        if (player.getInventory().isEmpty()) {
+            System.out.println("You are not carrying anything.");
+        }
+        else {
+            for (Item item : player.getInventory()) {
+                System.out.println("- " + item.getName() + ": "
+                        + item.getDescription() + " (" + item.getWeight() + " kg)");
+            }
+        }
+        System.out.println("Total carried weight: " + player.getTotalWeight()
+                + " / " + player.getMaxWeight() + " kg");
+    }
+
+    /**
+     * 吃掉背包中的魔法饼干，增加负重上限。
+     *
+     * @param itemName 食物名称
+     */
+    void eatCookie(String itemName)
+    {
+        if (!"cookie".equals(itemName)) {
+            System.out.println("Eat what?");
+            return;
+        }
+
+        Item cookie = player.getItem("cookie");
+        if (cookie == null) {
+            System.out.println("You don't have a cookie.");
+            return;
+        }
+
+        player.removeItem("cookie");
+        player.increaseMaxWeight(5);
+        System.out.println("You eat the cookie. Your carrying capacity is now "
+                + player.getMaxWeight() + " kg.");
     }
 
     /**
