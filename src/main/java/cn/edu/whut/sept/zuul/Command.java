@@ -15,7 +15,7 @@ public class Command
     /** 命令词；无法识别时为 {@code null}。 */
     private String commandWord;
 
-    /** 命令词；无法识别时为 {@code null}。 */
+    /** 命令的第二个单词；没有时为 {@code null}。 */
     private String secondWord;
 
     /**
