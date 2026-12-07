@@ -11,6 +11,9 @@ import java.util.Set;
  * <p>Parser 使用它判断命令是否合法，Game 使用它查找并执行处理器，
  * help 命令也使用同一份注册表输出命令列表。</p>
  *
+ * <p>当前注册的命令包括
+ * {@code go}、{@code look}、{@code quit} 和 {@code help}。</p>
+ *
  * @author 刘嘉慧
  * @version 1.0
  */
@@ -25,6 +28,7 @@ public class CommandRegistry
     public CommandRegistry()
     {
         register("go", new GoCommand());
+        register("look", new LookCommand());
         register("quit", new QuitCommand());
         register("help", new HelpCommand());
     }
