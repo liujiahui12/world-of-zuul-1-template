@@ -11,6 +11,12 @@ package cn.edu.whut.sept.zuul;
 public class Main {
 
     /**
+     * 工具类不允许实例化。
+     */
+    private Main() {
+    }
+
+    /**
      * 启动游戏主循环。
      *
      * @param args 命令行参数；当前版本未使用
