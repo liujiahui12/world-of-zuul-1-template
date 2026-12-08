@@ -1,7 +1,9 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -24,6 +26,9 @@ public class Player
 
     /** 玩家背包，按拾取顺序保存，键为物品名称。 */
     private final Map<String, Item> inventory = new LinkedHashMap<>();
+
+    /** 玩家走过的房间历史，栈顶是上一个房间。 */
+    private final Deque<Room> roomHistory = new ArrayDeque<>();
 
     /** 玩家负重上限。 */
     private int maxWeight;
@@ -185,5 +190,37 @@ public class Player
             throw new IllegalArgumentException("增加的负重不能为负数");
         }
         maxWeight += amount;
+    }
+
+    /**
+     * 记录玩家离开的房间。
+     *
+     * @param room 原房间
+     */
+    void rememberRoom(Room room)
+    {
+        if (room != null) {
+            roomHistory.push(room);
+        }
+    }
+
+    /**
+     * 返回上一个房间，并将其从历史中移除。
+     *
+     * @return 上一个房间；没有历史时返回 {@code null}
+     */
+    Room popPreviousRoom()
+    {
+        return roomHistory.poll();
+    }
+
+    /**
+     * 判断是否还有可以回退的房间。
+     *
+     * @return 存在历史时返回 {@code true}
+     */
+    boolean hasPreviousRoom()
+    {
+        return !roomHistory.isEmpty();
     }
 }

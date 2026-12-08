@@ -342,9 +342,24 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            player.rememberRoom(player.getCurrentRoom());
             player.setCurrentRoom(nextRoom);
             System.out.println(player.getCurrentRoom().getLongDescription());
         }
+    }
+
+    /**
+     * 返回上一个房间。
+     */
+    void goBack()
+    {
+        if (!player.hasPreviousRoom()) {
+            System.out.println("You are at the beginning. There is no way back.");
+            return;
+        }
+
+        player.setCurrentRoom(player.popPreviousRoom());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
