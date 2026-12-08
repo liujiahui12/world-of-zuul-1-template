@@ -12,7 +12,7 @@ import java.util.Set;
  * help 命令也使用同一份注册表输出命令列表。</p>
  *
  * <p>当前注册的命令包括
- * {@code go}、{@code look}、{@code take}、{@code drop}、
+ * {@code go}、{@code look}、{@code back}、{@code take}、{@code drop}、
  * {@code items}、{@code eat}、{@code quit} 和 {@code help}。</p>
  *
  * @author 刘嘉慧
@@ -30,6 +30,7 @@ public class CommandRegistry
     {
         register("go", new GoCommand());
         register("look", new LookCommand());
+        register("back", new BackCommand());
         register("take", new TakeCommand());
         register("drop", new DropCommand());
         register("items", new ItemsCommand());

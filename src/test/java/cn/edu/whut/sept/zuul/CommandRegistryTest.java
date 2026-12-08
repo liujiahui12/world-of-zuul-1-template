@@ -19,7 +19,8 @@ class CommandRegistryTest
         CommandRegistry registry = new CommandRegistry();
 
         assertEquals(
-                List.of("go", "look", "take", "drop", "items", "eat", "quit", "help"),
+                List.of("go", "look", "back", "take", "drop",
+                        "items", "eat", "quit", "help"),
                 List.copyOf(registry.getCommandWords()));
     }
 
