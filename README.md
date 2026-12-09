@@ -1,5 +1,7 @@
 # 软件工程实训任务一：代码规范与标注
 
+![Java CI](https://github.com/liujiahui12/world-of-zuul-1-template/actions/workflows/maven.yml/badge.svg)
+
 ## 任务目的
 * 理解软件代码规范的重要性
 * 理解代码变化对软件质量带来的影响
@@ -65,6 +67,47 @@
 
 ---
 
+## 项目实现说明
+
+本项目在模板基础上完成了以下改进：
+
+- 使用 `CommandHandler` 和 `CommandRegistry` 替代 `Game.processCommand()` 的 `if-else` 分派；
+- 房间可以存放物品，支持 `look` 查看房间物品；
+- 新增 `Player`，管理当前房间、背包、负重和房间历史；
+- 支持物品拾取、丢弃、查看和魔法饼干；
+- 支持多级 `back` 回退；
+- 使用 JUnit 5 编写单元测试，并通过 GitHub Actions 自动构建。
+
+### 游戏命令
+
+| 命令 | 说明 |
+|---|---|
+| `help` | 显示帮助和命令列表 |
+| `go <direction>` | 移动到指定方向的房间 |
+| `look` | 查看当前房间、出口和物品 |
+| `back` | 返回上一个房间，可连续使用 |
+| `take <item>` | 拾取当前房间的物品 |
+| `drop <item>` | 丢弃指定物品 |
+| `drop all` | 丢弃背包中的全部物品 |
+| `items` | 查看房间物品和玩家背包 |
+| `eat cookie` | 吃掉魔法饼干，负重上限增加 5 kg |
+| `quit` | 退出游戏 |
+
+### 物品与负重
+
+- 初始负重上限：10 kg；
+- `cookie`：1 kg，吃掉后负重上限变为 15 kg；
+- `notebook`：2 kg；
+- `printer`：12 kg，用于演示超重。
+
+### 文档
+
+- 原始结构分析：[docs/architecture.md](docs/architecture.md)
+- Javadoc：`mvn javadoc:javadoc`
+
+
+---
+
 ## 本地开发说明
 
 ### 环境要求
@@ -75,6 +118,7 @@
 ### 构建和测试
 
 在项目根目录执行 `mvn clean test`，然后执行 `mvn clean package`。
+生成 Javadoc：`mvn javadoc:javadoc`，输出在 `target/reports/apidocs/`。
 
 ### 运行
 
