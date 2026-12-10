@@ -26,6 +26,6 @@ public class BackCommand implements CommandHandler
     public boolean execute(Game game, Command command)
     {
         game.goBack();
-        return false;
+        return game.hasWon();
     }
 }
