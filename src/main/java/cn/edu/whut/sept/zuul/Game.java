@@ -33,12 +33,19 @@ public class Game
     /** 随机数生成器。 */
     private final Random random = new Random();
 
+    /** 游戏起点房间。 */
+    private Room startRoom;
+
+    /** 是否已经获胜。 */
+    private boolean won;
+
     /**
      * 创建游戏，初始化房间、出口和解析器。
      */
     public Game()
     {
         Room startingRoom = createRooms();
+        startRoom = startingRoom;
         player = new Player("Player", startingRoom, 10);
         commands = new CommandRegistry();
         parser = new Parser(commands);
@@ -69,18 +76,19 @@ public class Game
         outside.setExit("west", pub);
 
         theater.setExit("west", outside);
+        theater.setExit("south", portal);
 
         pub.setExit("east", outside);
 
         lab.setExit("north", outside);
         lab.setExit("east", office);
+        lab.addItem(new Item("cookie", "a magic cookie", 1));
 
         office.setExit("west", lab);
-
-        lab.addItem(new Item("cookie", "a magic cookie", 1));
         office.addItem(new Item("notebook", "a course notebook", 2));
         office.addItem(new Item("printer", "a heavy office printer", 12));
-        theater.setExit("south", portal);
+        office.addItem(new Item("diploma", "your graduation diploma", 0));
+
         portal.setExit("north", theater);
 
         rooms.add(outside);
@@ -117,6 +125,7 @@ public class Game
         System.out.println("Welcome to the World of Zuul!");
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
+        System.out.println("Find the diploma in the office and bring it back outside.");
         System.out.println();
         System.out.println(player.getCurrentRoom().getLongDescription());
     }
@@ -370,6 +379,8 @@ public class Game
                 player.setCurrentRoom(nextRoom);
                 System.out.println(player.getCurrentRoom().getLongDescription());
             }
+
+            checkWin();
         }
     }
 
@@ -408,6 +419,7 @@ public class Game
 
         player.setCurrentRoom(player.popPreviousRoom());
         System.out.println(player.getCurrentRoom().getLongDescription());
+        checkWin();
     }
 
     /**
@@ -428,5 +440,29 @@ public class Game
         else {
             return true;  // 通知主循环结束游戏
         }
+    }
+
+    /**
+     * 检查玩家是否带着毕业证书回到起点。
+     */
+    private void checkWin()
+    {
+        if (!won
+                && player.getCurrentRoom() == startRoom
+                && player.getItem("diploma") != null) {
+            won = true;
+            System.out.println(
+                    "You made it back to the entrance with the diploma. You win!");
+        }
+    }
+
+    /**
+     * 判断游戏是否已经获胜。
+     *
+     * @return 已经获胜时返回 {@code true}
+     */
+    boolean hasWon()
+    {
+        return won;
     }
 }

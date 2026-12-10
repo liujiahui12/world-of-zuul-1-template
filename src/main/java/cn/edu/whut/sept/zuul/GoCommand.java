@@ -26,6 +26,6 @@ public class GoCommand implements CommandHandler
     public boolean execute(Game game, Command command)
     {
         game.goRoom(command);
-        return false;
+        return game.hasWon();
     }
 }
