@@ -28,6 +28,9 @@ public class Room
     /** 房间内物品，按添加顺序保存，键为物品名称。 */
     private final Map<String, Item> items = new LinkedHashMap<>();
 
+    /** 是否在进入时触发随机传送。 */
+    private boolean transport;
+
     /**
      * 创建一个没有出口的房间。
      *
@@ -157,6 +160,26 @@ public class Room
             total += item.getWeight();
         }
         return total;
+    }
+
+    /**
+     * 设置房间是否具有传送功能。
+     *
+     * @param transport {@code true} 表示进入时触发传送
+     */
+    public void setTransport(boolean transport)
+    {
+        this.transport = transport;
+    }
+
+    /**
+     * 判断房间是否具有传送功能。
+     *
+     * @return 具有传送功能时返回 {@code true}
+     */
+    public boolean isTransport()
+    {
+        return transport;
     }
 }
 

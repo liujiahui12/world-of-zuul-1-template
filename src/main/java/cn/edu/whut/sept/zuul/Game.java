@@ -2,6 +2,7 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * “World of Zuul”游戏的主控制器。
@@ -26,6 +27,12 @@ public class Game
     /** 命令注册表。 */
     private CommandRegistry commands;
 
+    /** 所有房间，用于随机传送。 */
+    private final List<Room> rooms = new ArrayList<>();
+
+    /** 随机数生成器。 */
+    private final Random random = new Random();
+
     /**
      * 创建游戏，初始化房间、出口和解析器。
      */
@@ -38,13 +45,14 @@ public class Game
     }
 
     /**
-     * 创建游戏中的 5 个房间，建立双向出口，并返回起点房间。
+     * 创建游戏中的 6 个房间，建立双向出口，并返回起点房间。
      *
      * @return 游戏起点房间
      */
     private Room createRooms()
     {
-        Room outside, theater, pub, lab, office;
+        rooms.clear();
+        Room outside, theater, pub, lab, office, portal;
 
         // 创建房间对象
         outside = new Room("outside the main entrance of the university");
@@ -52,6 +60,8 @@ public class Game
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
+        portal = new Room("in a mysterious portal room");
+        portal.setTransport(true);
 
         // 建立房间之间的出口
         outside.setExit("east", theater);
@@ -70,6 +80,15 @@ public class Game
         lab.addItem(new Item("cookie", "a magic cookie", 1));
         office.addItem(new Item("notebook", "a course notebook", 2));
         office.addItem(new Item("printer", "a heavy office printer", 12));
+        theater.setExit("south", portal);
+        portal.setExit("north", theater);
+
+        rooms.add(outside);
+        rooms.add(theater);
+        rooms.add(pub);
+        rooms.add(lab);
+        rooms.add(office);
+        rooms.add(portal);
         return outside;
     }
 
@@ -343,9 +362,38 @@ public class Game
         }
         else {
             player.rememberRoom(player.getCurrentRoom());
-            player.setCurrentRoom(nextRoom);
-            System.out.println(player.getCurrentRoom().getLongDescription());
+
+            if (nextRoom.isTransport()) {
+                transportPlayer(nextRoom);
+            }
+            else{
+                player.setCurrentRoom(nextRoom);
+                System.out.println(player.getCurrentRoom().getLongDescription());
+            }
         }
+    }
+
+    /**
+     * 将玩家随机传送到一个非传送房间。
+     *
+     * @param transportRoom 玩家进入的传送房间
+     */
+    private void transportPlayer(Room transportRoom)
+    {
+        Room previousRoom = player.getCurrentRoom();
+        List<Room> candidates = new ArrayList<>();
+
+        for (Room room : rooms) {
+            if (room != transportRoom && room != previousRoom) {
+                candidates.add(room);
+            }
+        }
+
+        Room destination = candidates.get(random.nextInt(candidates.size()));
+        player.setCurrentRoom(destination);
+
+        System.out.println("A strange force pulls you through the portal...");
+        System.out.println(destination.getLongDescription());
     }
 
     /**
