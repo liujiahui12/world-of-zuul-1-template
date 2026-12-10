@@ -100,6 +100,16 @@ public class Room
     }
 
     /**
+     * 返回所有出口方向。
+     *
+     * @return 只读的方向集合
+     */
+    public Set<String> getExitDirections()
+    {
+        return Collections.unmodifiableSet(exits.keySet());
+    }
+
+    /**
      * 向房间中添加物品。
      *
      * @param item 待添加的物品
