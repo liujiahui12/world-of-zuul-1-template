@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -287,6 +288,35 @@ public class Game
         }
         System.out.println("Total carried weight: " + player.getTotalWeight()
                 + " / " + player.getMaxWeight() + " kg");
+    }
+
+    /**
+     * 输出所有房间、出口和当前房间位置。
+     */
+    void showMap()
+    {
+        System.out.println("Map:");
+
+        for (Room room : rooms) {
+            System.out.print(room == player.getCurrentRoom() ? "* " : "  ");
+            System.out.print(room.getShortDescription());
+
+            if (room.isTransport()) {
+                System.out.print(" [transport]");
+            }
+
+            System.out.print(" |");
+
+            List<String> directions = new ArrayList<>(room.getExitDirections());
+            Collections.sort(directions);
+
+            for (String direction : directions) {
+                Room destination = room.getExit(direction);
+                System.out.print(" " + direction + " -> "
+                        + destination.getShortDescription() + ";");
+            }
+            System.out.println();
+        }
     }
 
     /**
