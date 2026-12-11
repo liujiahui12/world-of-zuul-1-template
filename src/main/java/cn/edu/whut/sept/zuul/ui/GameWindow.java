@@ -59,6 +59,9 @@ public class GameWindow extends JFrame
     /** 游戏实例。 */
     private final Game game;
 
+    /** 当前房间插图。 */
+    private final JLabel roomImage = new JLabel();
+
     /**
      * 创建并启动图形界面。
      */
@@ -155,6 +158,13 @@ public class GameWindow extends JFrame
         sidebar.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         sidebar.setBackground(new Color(24, 24, 24));
 
+        roomImage.setPreferredSize(new Dimension(280, 150));
+        roomImage.setMinimumSize(new Dimension(280, 150));
+        roomImage.setMaximumSize(new Dimension(280, 150));
+        roomImage.setHorizontalAlignment(JLabel.CENTER);
+
+        sidebar.add(roomImage);
+        sidebar.add(Box.createVerticalStrut(8));
         sidebar.add(roomLabel);
         sidebar.add(Box.createVerticalStrut(6));
         sidebar.add(new JScrollPane(roomInfo));
@@ -231,6 +241,7 @@ public class GameWindow extends JFrame
 
         roomLabel.setText(room.getShortDescription());
         roomLabel.setToolTipText(room.getShortDescription());
+        roomImage.setIcon(RoomImages.load(room));
         roomInfo.setText("Items here:\n" + formatItems(room.getItems()));
         inventoryArea.setText(formatItems(player.getInventory()));
         weightLabel.setText("Carried: " + player.getTotalWeight()
