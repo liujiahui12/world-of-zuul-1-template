@@ -38,4 +38,15 @@ public class ConsoleGameIO implements GameIO
     {
         System.out.println(text);
     }
+
+    @Override
+    public void pause(long millis)
+    {
+        try {
+            Thread.sleep(millis);
+        }
+        catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
 }

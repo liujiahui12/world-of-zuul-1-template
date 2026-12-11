@@ -40,4 +40,16 @@ public interface GameIO
     {
         println("");
     }
+
+    /**
+     * 暂停指定毫秒。
+     *
+     * <p>控制台和图形界面可以覆盖该方法实现真正的等待；测试用 IO
+     * 可以保持默认的空实现。</p>
+     *
+     * @param millis 暂停时间
+     */
+    default void pause(long millis)
+    {
+    }
 }

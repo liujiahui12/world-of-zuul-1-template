@@ -78,6 +78,17 @@ public class SwingGameIO implements GameIO
         append(text + "\n");
     }
 
+    @Override
+    public void pause(long millis)
+    {
+        try {
+            Thread.sleep(millis);
+        }
+        catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     /**
      * 把命令放入输入队列。
      *
