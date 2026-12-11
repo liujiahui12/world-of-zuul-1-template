@@ -43,6 +43,9 @@ public class Game
     /** 游戏输入输出。 */
     private final GameIO io;
 
+    /** 进入传送房间后的停留时间。 */
+    private static final long PORTAL_DELAY_MILLIS = 1000L;
+
     /**
      * 使用控制台 IO 创建游戏。
      */
@@ -419,10 +422,14 @@ public class Game
             io.println("There is no door!");
         }
         else {
-            player.rememberRoom(player.getCurrentRoom());
+            Room previousRoom = player.getCurrentRoom();
+            player.rememberRoom(previousRoom);
 
             if (nextRoom.isTransport()) {
-                transportPlayer(nextRoom);
+                player.setCurrentRoom(nextRoom);
+                io.println(nextRoom.getLongDescription());
+                io.pause(PORTAL_DELAY_MILLIS);
+                transportPlayer(nextRoom, previousRoom);
             }
             else{
                 player.setCurrentRoom(nextRoom);
@@ -437,10 +444,10 @@ public class Game
      * 将玩家随机传送到一个非传送房间。
      *
      * @param transportRoom 玩家进入的传送房间
+     * @param previousRoom 进入传送房间之前的房间
      */
-    private void transportPlayer(Room transportRoom)
+    private void transportPlayer(Room transportRoom, Room previousRoom)
     {
-        Room previousRoom = player.getCurrentRoom();
         List<Room> candidates = new ArrayList<>();
 
         for (Room room : rooms) {

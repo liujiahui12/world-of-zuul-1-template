@@ -28,10 +28,10 @@ import javax.swing.ImageIcon;
 public final class RoomImages
 {
     /** 插图宽度。 */
-    private static final int WIDTH = 280;
+    private static final int WIDTH = 320;
 
     /** 插图高度。 */
-    private static final int HEIGHT = 150;
+    private static final int HEIGHT = 180;
 
     /** 房间描述到图片文件名的映射。 */
     private static final Map<String, String> FILES = Map.of(
@@ -54,6 +54,19 @@ public final class RoomImages
      */
     public static ImageIcon load(Room room)
     {
+        Image image = loadImage(room);
+        return new ImageIcon(
+                image.getScaledInstance(WIDTH, HEIGHT, Image.SCALE_SMOOTH));
+    }
+
+    /**
+     * 加载房间原始图片，供可缩放图片面板使用。
+     *
+     * @param room 房间
+     * @return 原始图片或占位图
+     */
+    public static Image loadImage(Room room)
+    {
         String file = FILES.get(room.getShortDescription());
 
         if (file != null) {
@@ -62,8 +75,7 @@ public final class RoomImages
                 if (input != null) {
                     Image image = ImageIO.read(input);
                     if (image != null) {
-                        return new ImageIcon(
-                                image.getScaledInstance(WIDTH, HEIGHT, Image.SCALE_SMOOTH));
+                        return image;
                     }
                 }
             }
@@ -75,7 +87,7 @@ public final class RoomImages
         return createPlaceholder(room);
     }
 
-    private static ImageIcon createPlaceholder(Room room)
+    private static Image createPlaceholder(Room room)
     {
         BufferedImage image = new BufferedImage(
                 WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
@@ -105,6 +117,6 @@ public final class RoomImages
             graphics.dispose();
         }
 
-        return new ImageIcon(image);
+        return image;
     }
 }
