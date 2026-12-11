@@ -179,7 +179,7 @@ public class Game
      *
      * @return 当前房间
      */
-    Room getCurrentRoom()
+    public Room getCurrentRoom()
     {
         return player.getCurrentRoom();
     }
@@ -189,7 +189,7 @@ public class Game
      *
      * @return 玩家
      */
-    Player getPlayer()
+    public Player getPlayer()
     {
         return player;
     }
