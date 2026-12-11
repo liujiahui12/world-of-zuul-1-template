@@ -5,10 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-
 import org.junit.jupiter.api.Test;
 
 class ParserTest
@@ -60,16 +56,25 @@ class ParserTest
 
     private Command parse(String input)
     {
-        InputStream original = System.in;
+        GameIO io = new GameIO()
+        {
+            @Override
+            public String readLine(String prompt)
+            {
+                return input;
+            }
 
-        try {
-            System.setIn(new ByteArrayInputStream(
-                    input.getBytes(StandardCharsets.UTF_8)));
-            Parser parser = new Parser(new CommandRegistry());
-            return parser.getCommand();
-        }
-        finally {
-            System.setIn(original);
-        }
+            @Override
+            public void print(String text)
+            {
+            }
+
+            @Override
+            public void println(String text)
+            {
+            }
+        };
+
+        return new Parser(new CommandRegistry(), io).getCommand();
     }
 }

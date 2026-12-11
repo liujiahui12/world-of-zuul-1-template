@@ -3,7 +3,7 @@ package cn.edu.whut.sept.zuul;
 import java.util.Scanner;
 
 /**
- * 从标准输入读取并解析玩家命令。
+ * 通过 {@link GameIO} 读取并解析玩家命令。
  *
  * <p>解析器只读取每行前两个单词：第一个作为命令词，第二个作为可选参数。
  * 命令词是否合法由 {@link CommandRegistry} 判断；无法识别时返回一个
@@ -16,20 +16,21 @@ import java.util.Scanner;
 public class Parser
 {
     /** 命令注册表。 */
-    private CommandRegistry commands;
+    private final CommandRegistry commands;
 
-    /** 标准输入扫描器。 */
-    private Scanner reader;
+    /** 游戏输入输出。 */
+    private final GameIO io;
 
     /**
-     * 创建解析器，并绑定标准输入。
+     * 创建解析器。
      *
      * @param commands 与 Game 共享的命令注册表
+     * @param io 游戏输入输出
      */
-    public Parser(CommandRegistry commands)
+    public Parser(CommandRegistry commands, GameIO io)
     {
         this.commands = commands;
-        reader = new Scanner(System.in);
+        this.io = io;
     }
 
     /**
@@ -47,14 +48,12 @@ public class Parser
         String word1 = null;
         String word2 = null;
 
-        System.out.print("> ");
-
-        inputLine = reader.nextLine();
+        inputLine = io.readLine("> ");
 
         // 仅切分当前输入行；第三个及之后的单词不会被保留。
         Scanner tokenizer = new Scanner(inputLine);
         if(tokenizer.hasNext()) {
-            word1 = tokenizer.next();   
+            word1 = tokenizer.next();
             if(tokenizer.hasNext()) {
                 word2 = tokenizer.next();
             }
@@ -73,6 +72,12 @@ public class Parser
      */
     public void showCommands()
     {
-        commands.showAll();
+        StringBuilder text = new StringBuilder();
+
+        for (String command : commands.getCommandWords()) {
+            text.append(command).append("  ");
+        }
+
+        io.println(text.toString());
     }
 }
