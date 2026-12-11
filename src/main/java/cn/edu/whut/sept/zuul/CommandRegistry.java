@@ -89,15 +89,4 @@ public class CommandRegistry
     {
         return Collections.unmodifiableSet(handlers.keySet());
     }
-
-    /**
-     * 按注册顺序输出全部命令词。
-     */
-    public void showAll()
-    {
-        for (String command : handlers.keySet()) {
-            System.out.print(command + "  ");
-        }
-        System.out.println();
-    }
 }

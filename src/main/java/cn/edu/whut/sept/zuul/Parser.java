@@ -72,6 +72,12 @@ public class Parser
      */
     public void showCommands()
     {
-        commands.showAll();
+        StringBuilder text = new StringBuilder();
+
+        for (String command : commands.getCommandWords()) {
+            text.append(command).append("  ");
+        }
+
+        io.println(text.toString());
     }
 }

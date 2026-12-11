@@ -13,6 +13,13 @@ public class ConsoleGameIO implements GameIO
     /** 标准输入扫描器。 */
     private final Scanner reader = new Scanner(System.in);
 
+    /**
+     * 创建一个控制台输入输出实例。
+     */
+    public ConsoleGameIO()
+    {
+    }
+
     @Override
     public String readLine(String prompt)
     {

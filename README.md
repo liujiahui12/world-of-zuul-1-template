@@ -125,3 +125,13 @@
 执行 `java -jar target\world-of-zuul-1.0-SNAPSHOT.jar`。
 
 进入游戏后输入 `help` 查看命令，输入 `quit` 退出。
+
+### 图形界面
+
+构建项目后，在项目根目录执行：
+
+```powershell
+java -cp target\classes cn.edu.whut.sept.zuul.ui.GuiMain
+```
+
+也可以先执行 `mvn package`，再运行上面的命令。
