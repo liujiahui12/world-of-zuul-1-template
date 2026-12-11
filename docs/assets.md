@@ -16,5 +16,21 @@
 
 - 所有图片均从 Pexels 官方页面下载；
 - 未使用带水印的预览图；
-- 图片处理脚本只进行 16:9 居中裁剪和 1024×576 缩放；
+- 房间图片按构图进行 16:9 裁剪和 1024×576 缩放；
 - 图片仅用于课程项目展示。
+
+## 物品图标
+
+物品图标来自 [Bootstrap Icons](https://icons.getbootstrap.com/)，遵循
+[MIT License](https://github.com/twbs/icons/blob/main/LICENSE)。
+图标统一改为浅灰色并缩放为 64×64 PNG。
+
+| 文件 | 原始图标 | 许可证 |
+|---|---|---|
+| `items/cookie.png` | `cookie` | MIT |
+| `items/notebook.png` | `book` | MIT |
+| `items/printer.png` | `printer` | MIT |
+| `items/diploma.png` | `award` | MIT |
+
+图标预览：`docs/images/item-icons-preview.png`。
+

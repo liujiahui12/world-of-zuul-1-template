@@ -11,6 +11,8 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -45,9 +47,6 @@ public class GameWindow extends JFrame
 
     /** 当前房间名称。 */
     private final JLabel roomLabel = new JLabel("Current room");
-
-    /** 玩家背包。 */
-    private final JTextArea inventoryArea = new JTextArea(6, 20);
 
     /** 负重状态。 */
     private final JLabel weightLabel = new JLabel();
@@ -95,7 +94,15 @@ public class GameWindow extends JFrame
                 JSplitPane.HORIZONTAL_SPLIT,
                 outputScroll,
                 createSidebar());
-        split.setResizeWeight(0.45);
+        split.setResizeWeight(1.0);
+        split.addComponentListener(new ComponentAdapter()
+        {
+            @Override
+            public void componentResized(ComponentEvent event)
+            {
+                adjustDivider(split);
+            }
+        });
 
         JPanel bottom = new JPanel(new BorderLayout(0, 8));
         bottom.setBorder(BorderFactory.createEmptyBorder(8, 10, 10, 10));
@@ -109,11 +116,32 @@ public class GameWindow extends JFrame
         input.requestFocusInWindow();
         refreshStatus();
 
-        SwingUtilities.invokeLater(() -> split.setDividerLocation(0.45));
+        SwingUtilities.invokeLater(() -> adjustDivider(split));
 
         Thread gameThread = new Thread(game::play, "zuul-game");
         gameThread.setDaemon(true);
         gameThread.start();
+    }
+
+    /**
+     * 根据窗口宽度调整左右比例。
+     *
+     * <p>窗口较小时右侧保持足够宽度；窗口放大时右侧限制在
+     * 820 像素，避免右侧信息区出现大片空白。</p>
+     *
+     * @param split 左右分隔面板
+     */
+    private void adjustDivider(JSplitPane split)
+    {
+        int total = split.getWidth();
+
+        if (total <= 0) {
+            return;
+        }
+
+        int rightWidth = Math.min(820,
+                Math.max(520, (int) Math.round(total * 0.55)));
+        split.setDividerLocation(total - rightWidth);
     }
 
     private void configureOutput()
@@ -133,12 +161,6 @@ public class GameWindow extends JFrame
         roomLabel.setForeground(new Color(230, 230, 230));
         roomLabel.setPreferredSize(new Dimension(320, 24));
         roomLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
-
-        inventoryArea.setEditable(false);
-        inventoryArea.setLineWrap(true);
-        inventoryArea.setWrapStyleWord(true);
-        inventoryArea.setBackground(new Color(36, 36, 36));
-        inventoryArea.setForeground(new Color(220, 220, 220));
 
         weightLabel.setForeground(new Color(220, 220, 220));
 
@@ -175,50 +197,68 @@ public class GameWindow extends JFrame
         roomImage.setPreferredSize(new Dimension(500, 281));
         sidebar.add(roomImage, BorderLayout.NORTH);
 
-        JPanel info = new JPanel();
-        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        JPanel info = new JPanel(new GridBagLayout());
         info.setOpaque(false);
         info.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
+        JPanel left = new JPanel();
+        left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
+        left.setOpaque(false);
+
+        JPanel right = new JPanel();
+        right.setLayout(new BoxLayout(right, BoxLayout.Y_AXIS));
+        right.setOpaque(false);
+
         roomLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(roomLabel);
-        info.add(Box.createVerticalStrut(8));
+        left.add(roomLabel);
+        left.add(Box.createVerticalStrut(8));
 
         JLabel exitsLabel = new JLabel("Exits");
         exitsLabel.setForeground(new Color(230, 230, 230));
         exitsLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(exitsLabel);
+        left.add(exitsLabel);
 
         exitsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(exitsPanel);
+        left.add(exitsPanel);
 
-        info.add(Box.createVerticalStrut(10));
+        left.add(Box.createVerticalStrut(10));
+        weightLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        left.add(weightLabel);
+
         JLabel itemsLabel = new JLabel("Items here");
         itemsLabel.setForeground(new Color(230, 230, 230));
         itemsLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(itemsLabel);
+        right.add(itemsLabel);
 
         roomItemButtons.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(roomItemButtons);
+        right.add(roomItemButtons);
 
-        info.add(Box.createVerticalStrut(10));
-        weightLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(weightLabel);
-
-        info.add(Box.createVerticalStrut(10));
+        right.add(Box.createVerticalStrut(10));
         JLabel inventoryLabel = new JLabel("Inventory");
         inventoryLabel.setForeground(new Color(230, 230, 230));
         inventoryLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(inventoryLabel);
-
-        JScrollPane inventoryScroll = new JScrollPane(inventoryArea);
-        inventoryScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
-        inventoryScroll.setPreferredSize(new Dimension(500, 110));
-        inventoryScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
-        info.add(inventoryScroll);
+        right.add(inventoryLabel);
 
         inventoryButtons.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.add(inventoryButtons);
+        right.add(inventoryButtons);
+
+        GridBagConstraints leftConstraints = new GridBagConstraints();
+        leftConstraints.gridx = 0;
+        leftConstraints.gridy = 0;
+        leftConstraints.weightx = 0.35;
+        leftConstraints.weighty = 1.0;
+        leftConstraints.fill = GridBagConstraints.BOTH;
+        leftConstraints.insets = new Insets(0, 0, 0, 12);
+
+        GridBagConstraints rightConstraints = new GridBagConstraints();
+        rightConstraints.gridx = 1;
+        rightConstraints.gridy = 0;
+        rightConstraints.weightx = 0.65;
+        rightConstraints.weighty = 1.0;
+        rightConstraints.fill = GridBagConstraints.BOTH;
+
+        info.add(left, leftConstraints);
+        info.add(right, rightConstraints);
 
         JScrollPane infoScroll = new JScrollPane(info);
         infoScroll.setBorder(null);
@@ -238,7 +278,8 @@ public class GameWindow extends JFrame
                     return;
                 }
 
-                int height = (int) Math.round(width * 9.0 / 16.0);
+                int height = Math.min(360,
+                        (int) Math.round(width * 9.0 / 16.0));
                 Dimension size = new Dimension(width, height);
 
                 if (!size.equals(roomImage.getPreferredSize())) {
@@ -306,7 +347,6 @@ public class GameWindow extends JFrame
         roomLabel.setText(room.getShortDescription());
         roomLabel.setToolTipText(room.getShortDescription());
         roomImage.setImage(RoomImages.loadImage(room));
-        inventoryArea.setText(formatItems(player.getInventory()));
         weightLabel.setText("Carried: " + player.getTotalWeight()
                 + " / " + player.getMaxWeight() + " kg");
 
@@ -371,39 +411,32 @@ public class GameWindow extends JFrame
     {
         JPanel row = new JPanel(new BorderLayout(4, 0));
         row.setOpaque(false);
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+
+        JLabel icon = new JLabel(ItemImages.load(item.getName(), 24));
+        icon.setPreferredSize(new Dimension(28, 28));
+        icon.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
 
         JLabel label = new JLabel(item.getName()
                 + " (" + item.getWeight() + " kg)");
+        label.setFont(label.getFont().deriveFont(11f));
         label.setForeground(new Color(220, 220, 220));
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 3, 0));
         buttons.setOpaque(false);
 
         for (int i = 0; i < labels.length; i++) {
             JButton button = new JButton(labels[i]);
-            button.setMargin(new Insets(2, 8, 2, 8));
+            button.setMargin(new Insets(0, 3, 0, 3));
+            button.setFont(button.getFont().deriveFont(10f));
             String command = commands[i];
             button.addActionListener(e -> io.submit(command));
             buttons.add(button);
         }
 
+        row.add(icon, BorderLayout.WEST);
         row.add(label, BorderLayout.CENTER);
         row.add(buttons, BorderLayout.EAST);
         return row;
-    }
-
-    private String formatItems(Collection<Item> items)
-    {
-        if (items.isEmpty()) {
-            return "(none)";
-        }
-
-        StringBuilder text = new StringBuilder();
-        for (Item item : items) {
-            text.append("- ").append(item.getName())
-                    .append(" (").append(item.getWeight()).append(" kg)\n");
-        }
-        return text.toString();
     }
 }
