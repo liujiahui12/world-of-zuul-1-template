@@ -76,6 +76,9 @@
 - 新增 `Player`，管理当前房间、背包、负重和房间历史；
 - 支持物品拾取、丢弃、查看和魔法饼干；
 - 支持多级 `back` 回退；
+- 增加随机传送房间、毕业证书胜利条件和 `map` 地图命令；
+- 增加 Swing 图形界面、房间图片和物品图标；
+- 使用 SQLite 保存玩家、游戏存档和窗口设置；
 - 使用 JUnit 5 编写单元测试，并通过 GitHub Actions 自动构建。
 
 ### 游戏命令
@@ -85,6 +88,7 @@
 | `help` | 显示帮助和命令列表 |
 | `go <direction>` | 移动到指定方向的房间 |
 | `look` | 查看当前房间、出口和物品 |
+| `map` | 显示所有房间、出口和当前位置 |
 | `back` | 返回上一个房间，可连续使用 |
 | `take <item>` | 拾取当前房间的物品 |
 | `drop <item>` | 丢弃指定物品 |
@@ -98,7 +102,19 @@
 - 初始负重上限：10 kg；
 - `cookie`：1 kg，吃掉后负重上限变为 15 kg；
 - `notebook`：2 kg；
-- `printer`：12 kg，用于演示超重。
+- `printer`：12 kg，用于演示超重；
+- `diploma`：0 kg，带回起点 outside 后获胜。
+
+### 图形界面与存档
+
+Swing 界面支持房间图片、物品图标、出口按钮、物品操作按钮、Save 和 Load。
+启动时输入本地玩家名，数据库文件位于用户目录：
+
+```text
+C:\Users\<用户名>\.world-of-zuul\world-of-zuul.db
+```
+
+数据库使用 SQLite，保存玩家、游戏状态和窗口尺寸，不提交到 Git。
 
 ### 文档
 
@@ -122,7 +138,7 @@
 
 ### 运行
 
-执行 `java -jar target\world-of-zuul-1.0-SNAPSHOT.jar`。
+执行 `java -jar target\world-of-zuul-1.2.0.jar`。
 
 进入游戏后输入 `help` 查看命令，输入 `quit` 退出。
 
@@ -132,7 +148,7 @@
 
 ```powershell
 mvn clean package
-java -cp target\world-of-zuul-1.0-SNAPSHOT.jar cn.edu.whut.sept.zuul.ui.GuiMain
+java -cp target\world-of-zuul-1.2.0.jar cn.edu.whut.sept.zuul.ui.GuiMain
 ```
 
 启动后会先输入本地玩家名。玩家档案、存档和窗口尺寸保存在：
