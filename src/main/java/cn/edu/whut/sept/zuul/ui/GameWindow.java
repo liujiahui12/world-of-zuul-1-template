@@ -20,9 +20,12 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.Collection;
 
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -95,6 +98,7 @@ public class GameWindow extends JFrame
         setSize(1000, 580);
         setMinimumSize(new Dimension(900, 540));
         setLocation(50, 50);
+        configureWindowIcon();
         applySavedWindowSize();
 
         configureOutput();
@@ -168,6 +172,19 @@ public class GameWindow extends JFrame
         int rightWidth = Math.min(820,
                 Math.max(520, (int) Math.round(total * 0.55)));
         split.setDividerLocation(total - rightWidth);
+    }
+
+    private void configureWindowIcon()
+    {
+        try (InputStream input = GameWindow.class.getResourceAsStream(
+                "/images/app-icon.png")) {
+            if (input != null) {
+                setIconImage(ImageIO.read(input));
+            }
+        }
+        catch (IOException ignored) {
+            // 图标缺失时保留 Java 默认图标。
+        }
     }
 
     private String askUsername()
