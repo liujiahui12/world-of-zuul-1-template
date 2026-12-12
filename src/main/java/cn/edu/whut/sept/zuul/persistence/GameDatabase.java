@@ -1,6 +1,12 @@
 package cn.edu.whut.sept.zuul.persistence;
 
+import cn.edu.whut.sept.zuul.GameSave;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -203,6 +209,81 @@ public final class GameDatabase implements AutoCloseable
     {
         if (key == null || key.isBlank()) {
             throw new IllegalArgumentException("设置名不能为空");
+        }
+    }
+
+    /**
+     * 保存游戏状态。
+     *
+     * @param username 用户名
+     * @param save 游戏存档
+     * @throws SQLException 写入失败时
+     */
+    public void saveGame(String username, GameSave save)
+            throws SQLException
+    {
+        validateUsername(username);
+
+        if (save == null) {
+            throw new IllegalArgumentException("存档不能为空");
+        }
+
+        byte[] data;
+
+        try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+            output.writeObject(save);
+            data = bytes.toByteArray();
+        }
+        catch (IOException e) {
+            throw new SQLException("序列化游戏存档失败", e);
+        }
+
+        String sql = "INSERT INTO saves(username, data, updated_at) "
+                + "VALUES (?, ?, ?) "
+                + "ON CONFLICT(username) DO UPDATE SET "
+                + "data = excluded.data, updated_at = excluded.updated_at";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, username);
+            statement.setBytes(2, data);
+            statement.setString(3, Instant.now().toString());
+            statement.executeUpdate();
+        }
+    }
+
+    /**
+     * 读取游戏状态。
+     *
+     * @param username 用户名
+     * @return 游戏存档；不存在时返回 {@code null}
+     * @throws SQLException 读取或反序列化失败时
+     */
+    public GameSave loadGame(String username) throws SQLException
+    {
+        validateUsername(username);
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT data FROM saves WHERE username = ?")) {
+            statement.setString(1, username);
+
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+
+                byte[] data = result.getBytes(1);
+
+                try (ByteArrayInputStream bytes =
+                        new ByteArrayInputStream(data);
+                        ObjectInputStream input =
+                                new ObjectInputStream(bytes)) {
+                    return (GameSave) input.readObject();
+                }
+                catch (IOException | ClassNotFoundException e) {
+                    throw new SQLException("反序列化游戏存档失败", e);
+                }
+            }
         }
     }
 

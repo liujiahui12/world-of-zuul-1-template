@@ -63,14 +63,30 @@ public class Game
      */
     public Game(GameIO io)
     {
+        this(io, "Player");
+    }
+
+    /**
+     * 使用指定 IO 和玩家姓名创建游戏。
+     *
+     * @param io 游戏输入输出
+     * @param playerName 玩家姓名
+     * @throws IllegalArgumentException io 或玩家姓名为空时
+     */
+    public Game(GameIO io, String playerName)
+    {
         if (io == null) {
             throw new IllegalArgumentException("GameIO 不能为 null");
         }
+        if (playerName == null || playerName.isBlank()) {
+            throw new IllegalArgumentException("玩家姓名不能为空");
+        }
+
         this.io = io;
 
         Room startingRoom = createRooms();
         startRoom = startingRoom;
-        player = new Player("Player", startingRoom, 10);
+        player = new Player(playerName, startingRoom, 10);
         commands = new CommandRegistry();
         parser = new Parser(commands, io);
     }

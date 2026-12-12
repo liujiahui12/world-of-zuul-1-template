@@ -131,7 +131,16 @@
 构建项目后，在项目根目录执行：
 
 ```powershell
-java -cp target\classes cn.edu.whut.sept.zuul.ui.GuiMain
+mvn clean package
+java -cp target\world-of-zuul-1.0-SNAPSHOT.jar cn.edu.whut.sept.zuul.ui.GuiMain
 ```
 
-也可以先执行 `mvn package`，再运行上面的命令。
+启动后会先输入本地玩家名。玩家档案、存档和窗口尺寸保存在：
+
+```text
+C:\Users\<用户名>\.world-of-zuul\world-of-zuul.db
+```
+
+GUI 底部提供 `Save` 和 `Load` 按钮。数据库文件不会提交到 Git。
+
+> 注意：`java -cp target\classes ...` 不会包含 SQLite JDBC 依赖，请使用上面的 shade jar 命令。
