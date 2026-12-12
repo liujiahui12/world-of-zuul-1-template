@@ -3,6 +3,7 @@ package cn.edu.whut.sept.zuul;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -520,5 +521,108 @@ public class Game
     boolean hasWon()
     {
         return won;
+    }
+
+    /**
+     * 创建当前游戏状态的存档。
+     *
+     * @return 可序列化的游戏存档
+     */
+    public GameSave createSave()
+    {
+        GameSave save = new GameSave();
+        save.playerName = player.getName();
+        save.currentRoom = player.getCurrentRoom().getShortDescription();
+        save.maxWeight = player.getMaxWeight();
+        save.won = won;
+
+        for (Item item : player.getInventory()) {
+            save.inventory.add(GameSave.SavedItem.from(item));
+        }
+
+        for (Room room : rooms) {
+            List<GameSave.SavedItem> savedItems = new ArrayList<>();
+
+            for (Item item : room.getItems()) {
+                savedItems.add(GameSave.SavedItem.from(item));
+            }
+
+            save.roomItems.put(room.getShortDescription(), savedItems);
+        }
+
+        for (Room room : player.getHistory()) {
+            save.history.add(room.getShortDescription());
+        }
+
+        return save;
+    }
+
+    /**
+     * 从存档恢复游戏状态。
+     *
+     * @param save 游戏存档
+     * @throws IllegalArgumentException 存档或房间无效时
+     */
+    public void restore(GameSave save)
+    {
+        if (save == null) {
+            throw new IllegalArgumentException("存档不能为空");
+        }
+
+        Room currentRoom = findRoom(save.currentRoom);
+
+        if (currentRoom == null) {
+            throw new IllegalArgumentException("存档中的当前房间不存在");
+        }
+
+        for (Room room : rooms) {
+            room.clearItems();
+        }
+
+        for (Map.Entry<String, List<GameSave.SavedItem>> entry
+                : save.roomItems.entrySet()) {
+            Room room = findRoom(entry.getKey());
+
+            if (room == null) {
+                throw new IllegalArgumentException(
+                        "存档中的房间不存在: " + entry.getKey());
+            }
+
+            for (GameSave.SavedItem savedItem : entry.getValue()) {
+                room.addItem(savedItem.toItem());
+            }
+        }
+
+        Player restored = new Player(
+                save.playerName, currentRoom, save.maxWeight);
+
+        for (GameSave.SavedItem savedItem : save.inventory) {
+            restored.addItem(savedItem.toItem());
+        }
+
+        List<Room> history = new ArrayList<>();
+
+        for (String description : save.history) {
+            Room room = findRoom(description);
+
+            if (room != null) {
+                history.add(room);
+            }
+        }
+
+        restored.restoreHistory(history);
+        player = restored;
+        won = save.won;
+    }
+
+    private Room findRoom(String description)
+    {
+        for (Room room : rooms) {
+            if (room.getShortDescription().equals(description)) {
+                return room;
+            }
+        }
+
+        return null;
     }
 }
