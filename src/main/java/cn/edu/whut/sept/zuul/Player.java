@@ -1,10 +1,12 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -222,5 +224,29 @@ public class Player
     boolean hasPreviousRoom()
     {
         return !roomHistory.isEmpty();
+    }
+
+    /**
+     * 返回回退历史，栈顶房间在前。
+     *
+     * @return 房间历史副本
+     */
+    List<Room> getHistory()
+    {
+        return new ArrayList<>(roomHistory);
+    }
+
+    /**
+     * 恢复回退历史。
+     *
+     * @param history 栈顶房间在前的历史
+     */
+    void restoreHistory(List<Room> history)
+    {
+        roomHistory.clear();
+
+        for (int i = history.size() - 1; i >= 0; i--) {
+            roomHistory.push(history.get(i));
+        }
     }
 }

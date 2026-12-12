@@ -1,9 +1,11 @@
 package cn.edu.whut.sept.zuul.ui;
 
 import cn.edu.whut.sept.zuul.Game;
+import cn.edu.whut.sept.zuul.GameSave;
 import cn.edu.whut.sept.zuul.Item;
 import cn.edu.whut.sept.zuul.Player;
 import cn.edu.whut.sept.zuul.Room;
+import cn.edu.whut.sept.zuul.persistence.GameDatabase;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -16,6 +18,9 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.sql.SQLException;
 import java.util.Collection;
 
 import javax.swing.BorderFactory;
@@ -24,6 +29,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -66,6 +72,12 @@ public class GameWindow extends JFrame
     /** 游戏实例。 */
     private final Game game;
 
+    /** 当前玩家名。 */
+    private final String username;
+
+    /** 本地数据库；打开失败时为 {@code null}。 */
+    private final GameDatabase database;
+
     /** 当前房间插图。 */
     private final RoomImagePanel roomImage = new RoomImagePanel();
 
@@ -76,17 +88,21 @@ public class GameWindow extends JFrame
     {
         super("World of Zuul");
 
+        username = askUsername();
+        database = openDatabase(username);
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1000, 580);
         setMinimumSize(new Dimension(900, 540));
         setLocation(50, 50);
+        applySavedWindowSize();
 
         configureOutput();
         configureSidebar();
         configureInput();
 
         io = new SwingGameIO(output, this::refreshStatus);
-        game = new Game(io);
+        game = new Game(io, username);
 
         JScrollPane outputScroll = new JScrollPane(output);
 
@@ -118,6 +134,16 @@ public class GameWindow extends JFrame
 
         SwingUtilities.invokeLater(() -> adjustDivider(split));
 
+        addWindowListener(new WindowAdapter()
+        {
+            @Override
+            public void windowClosing(WindowEvent event)
+            {
+                saveWindowSize();
+                closeDatabase();
+            }
+        });
+
         Thread gameThread = new Thread(game::play, "zuul-game");
         gameThread.setDaemon(true);
         gameThread.start();
@@ -144,9 +170,153 @@ public class GameWindow extends JFrame
         split.setDividerLocation(total - rightWidth);
     }
 
-    private void configureOutput()
+    private String askUsername()
     {
-        output.setEditable(false);
+        String name = JOptionPane.showInputDialog(
+                null,
+                "请输入玩家名：",
+                "World of Zuul",
+                JOptionPane.QUESTION_MESSAGE);
+
+        if (name == null || name.isBlank()) {
+            return "Player";
+        }
+
+        return name.trim();
+    }
+
+    private GameDatabase openDatabase(String playerName)
+    {
+        try {
+            GameDatabase opened = GameDatabase.defaultDatabase();
+            opened.loginOrCreate(playerName);
+            return opened;
+        }
+        catch (Exception e) {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "本地数据库打开失败，Save/Load 将不可用。\n"
+                    + e.getMessage(),
+                    "数据库错误",
+                    JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+    }
+
+    private void applySavedWindowSize()
+    {
+        if (database == null) {
+            return;
+        }
+
+        try {
+            String value = database.loadSetting(username, "window_size");
+
+            if (value == null) {
+                return;
+            }
+
+            String[] parts = value.split("x");
+
+            if (parts.length == 2) {
+                int width = Integer.parseInt(parts[0]);
+                int height = Integer.parseInt(parts[1]);
+
+                if (width >= 900 && height >= 540) {
+                    setSize(width, height);
+                }
+            }
+        }
+        catch (SQLException | NumberFormatException ignored) {
+            // 尺寸设置损坏时使用默认窗口大小。
+        }
+    }
+
+    private void saveWindowSize()
+    {
+        if (database == null) {
+            return;
+        }
+
+        try {
+            database.saveSetting(username, "window_size",
+                    getWidth() + "x" + getHeight());
+        }
+        catch (SQLException ignored) {
+            // 关闭时保存失败不应阻止程序退出。
+        }
+    }
+
+    private void closeDatabase()
+    {
+        if (database != null) {
+            try {
+                database.close();
+            }
+            catch (SQLException ignored) {
+                // 关闭数据库失败时忽略。
+            }
+        }
+    }
+
+    private void saveGame()
+    {
+        if (database == null) {
+            JOptionPane.showMessageDialog(this,
+                    "本地数据库不可用，无法保存。",
+                    "保存失败",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            database.saveGame(username, game.createSave());
+            output.append("Game saved.\n");
+        }
+        catch (SQLException e) {
+            JOptionPane.showMessageDialog(this,
+                    "保存失败：" + e.getMessage(),
+                    "保存失败",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadGame()
+    {
+        if (database == null) {
+            JOptionPane.showMessageDialog(this,
+                    "本地数据库不可用，无法读取。",
+                    "读取失败",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            GameSave save = database.loadGame(username);
+
+            if (save == null) {
+                JOptionPane.showMessageDialog(this,
+                        "还没有存档。",
+                        "读取存档",
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            game.restore(save);
+            output.append("Game loaded.\n");
+            refreshStatus();
+            input.requestFocusInWindow();
+        }
+        catch (SQLException | IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this,
+                    "读取失败：" + e.getMessage(),
+                    "读取失败",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void configureOutput()
+    {        output.setEditable(false);
         output.setLineWrap(true);
         output.setWrapStyleWord(true);
         output.setFont(new Font("Consolas", Font.PLAIN, 15));
@@ -300,6 +470,8 @@ public class GameWindow extends JFrame
         actions.add(commandButton("Items", "items"));
         actions.add(commandButton("Map", "map"));
         actions.add(commandButton("Help", "help"));
+        actions.add(actionButton("Save", this::saveGame));
+        actions.add(actionButton("Load", this::loadGame));
         actions.add(commandButton("Quit", "quit"));
         return actions;
     }
@@ -320,6 +492,13 @@ public class GameWindow extends JFrame
     {
         JButton button = new JButton(label);
         button.addActionListener(e -> io.submit(command));
+        return button;
+    }
+
+    private JButton actionButton(String label, Runnable action)
+    {
+        JButton button = new JButton(label);
+        button.addActionListener(e -> action.run());
         return button;
     }
 

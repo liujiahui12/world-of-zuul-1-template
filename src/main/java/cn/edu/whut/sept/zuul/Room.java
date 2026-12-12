@@ -173,6 +173,14 @@ public class Room
     }
 
     /**
+     * 清空房间物品，供读取存档时重建房间状态。
+     */
+    void clearItems()
+    {
+        items.clear();
+    }
+
+    /**
      * 设置房间是否具有传送功能。
      *
      * @param transport {@code true} 表示进入时触发传送
