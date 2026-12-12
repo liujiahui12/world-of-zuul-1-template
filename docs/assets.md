@@ -34,3 +34,14 @@
 
 图标预览：`docs/images/item-icons-preview.png`。
 
+## 游戏图标
+
+窗口图标使用 Bootstrap Icons 的 `mortarboard`，浅灰色图标放在深色圆角背景上。
+
+| 文件 | 原始图标 | 许可证 |
+|---|---|---|
+| `images/app-icon.png` | `mortarboard` | MIT |
+
+预览：`docs/images/app-icon-preview.png`。
+
+
