@@ -1,5 +1,7 @@
 # 软件工程实训任务一：代码规范与标注
 
+> 作者：刘嘉慧（GitHub：[@liujiahui12](https://github.com/liujiahui12)） · 软件2402
+
 ![Java CI](https://github.com/liujiahui12/world-of-zuul-1-template/actions/workflows/maven.yml/badge.svg)
 
 ## 任务目的
